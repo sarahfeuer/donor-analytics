@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Donor Analytics Sarah Feuer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --beige:       #F7F4D5;
+    --beige-dark:  #EDE9B8;
+    --forest:      #0A3323;
+    --moss:        #839958;
+    --moss-light:  #a8c070;
+    --rosy:        #D3968C;
+    --rosy-dark:   #a5554a;
+    --midnight:    #105666;
+    --border:      rgba(10,51,35,0.1);
+    --border-mid:  rgba(10,51,35,0.18);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background:
+      linear-gradient(to top, rgba(16,86,102,0.28) 0%, rgba(16,86,102,0.1) 30%, transparent 60%),
+      linear-gradient(to left, rgba(16,86,102,0.18) 0%, rgba(16,86,102,0.06) 40%, transparent 70%),
+      #F7F4D5;
+    color: var(--forest);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* grain texture */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='250' height='250'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='250' height='250' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.035;
+    mix-blend-mode: multiply;
+  }
+
+  /* ambient orbs */
+  .orb {
+    position: fixed; border-radius: 50%;
+    pointer-events: none; z-index: 0;
+    filter: blur(100px);
+  }
+  .orb-1 {
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(16,86,102,0.1), transparent 70%);
+    bottom: -150px; left: -100px;
+  }
+  .orb-2 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(211,150,140,0.12), transparent 70%);
+    top: 0; right: -80px;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 3.5rem;
+    background: rgba(247,244,213,0.92);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.15rem;
+    letter-spacing: 0.14em;
+    color: var(--forest);
+  }
+
+  .nav-links { display: flex; gap: 2.2rem; list-style: none; }
+  .nav-links a {
+    font-size: 0.75rem; font-weight: 400;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: rgba(10,51,35,0.45); text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--forest); }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative; z-index: 1;
+    max-width: 1280px; margin: 0 auto;
+    padding: 5rem 3.5rem 3.5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 4rem;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.72rem; font-weight: 500;
+    letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--moss); margin-bottom: 0.9rem;
+    display: flex; align-items: center; gap: 0.7rem;
+  }
+  .hero-eyebrow::before {
+    content: ''; width: 24px; height: 1.5px;
+    background: var(--moss); display: inline-block;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4.5rem, 7.5vw, 7.5rem);
+    line-height: 0.9;
+    color: var(--forest);
+    letter-spacing: 0.02em;
+    margin-bottom: 1.4rem;
+  }
+
+  .hero-sub {
+    font-size: 0.95rem; font-weight: 300;
+    color: rgba(10,51,35,0.55); line-height: 1.8;
+    max-width: 480px; margin-bottom: 1.8rem;
+  }
+
+  .stats-row {
+    display: flex; gap: 0; flex-wrap: wrap;
+    border: 1px solid var(--border-mid);
+    border-radius: 12px; overflow: hidden;
+    background: rgba(255,255,255,0.4);
+    backdrop-filter: blur(12px);
+  }
+
+  .stat-item {
+    flex: 1; min-width: 90px;
+    padding: 0.85rem 1rem;
+    border-right: 1px solid var(--border);
+  }
+  .stat-item:last-child { border-right: none; }
+
+  .stat-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem; letter-spacing: 0.06em;
+    color: var(--forest); line-height: 1;
+    margin-bottom: 0.2rem;
+  }
+
+  .stat-label {
+    font-size: 0.65rem; font-weight: 400;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: rgba(10,51,35,0.4);
+  }
+
+  /* right column flush with left eyebrow */
+  .hero-right {
+    padding-top: 0;
+    display: flex; flex-direction: column; gap: 1.2rem;
+  }
+
+  .pill {
+    font-size: 0.72rem; font-weight: 400;
+    letter-spacing: 0.07em;
+    padding: 0.38rem 1.1rem;
+    border-radius: 100px;
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  /* beige/neutral matches eyebrow height visually */
+  .pill-neutral {
+    background: rgba(10,51,35,0.06);
+    border: 1px solid rgba(10,51,35,0.14);
+    color: rgba(10,51,35,0.55);
+  }
+  /* teal blue like Simon Wiesenthal pill in screenshot */
+  .pill-blue {
+    background: rgba(16,86,102,0.1);
+    border: 1px solid rgba(16,86,102,0.28);
+    color: #105666;
+  }
+  /* orange */
+  .pill-orange {
+    background: rgba(185,100,40,0.1);
+    border: 1px solid rgba(185,100,40,0.28);
+    color: #b96428;
+  }
+  /* rosy pink like FY25-FY26 pill in screenshot */
+  .pill-rosy {
+    background: rgba(211,150,140,0.18);
+    border: 1px solid rgba(211,150,140,0.38);
+    color: var(--rosy-dark);
+  }
+
+  .pills-row {
+    display: flex; gap: 0.5rem; flex-wrap: nowrap;
+    justify-content: flex-start;
+    padding-top: 0.15rem;
+  }
+
+  .scroll-arrow {
+    position: relative; z-index: 1;
+    display: flex; justify-content: center;
+    padding: 0 0 0.8rem;
+    color: var(--forest);
+    cursor: pointer;
+    transition: opacity 0.2s;
+    animation: bounce 2.4s ease-in-out infinite;
+    will-change: transform;
+  }
+  .scroll-arrow:hover { opacity: 0.6; }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(6px); }
+  }
+
+  .eda-block {
+    background: rgba(255,255,255,0.55);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.3rem 1.4rem;
+  }
+
+  .eda-label {
+    font-size: 0.65rem; font-weight: 500;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: rgba(10,51,35,0.35); margin-bottom: 1rem;
+  }
+
+  .eda-q {
+    display: flex; align-items: flex-start; gap: 0.75rem;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid rgba(10,51,35,0.06);
+  }
+  .eda-q:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .eda-arrow {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.75rem; letter-spacing: 0.05em;
+    color: var(--moss); padding-top: 1px;
+    flex-shrink: 0;
+  }
+
+  .eda-text {
+    font-size: 0.82rem; font-weight: 300;
+    color: rgba(10,51,35,0.65); line-height: 1.5;
+  }
+
+  .eda-text strong {
+    font-weight: 500; color: var(--forest);
+  }
+
+  .live-badge {
+    display: flex; align-items: center; gap: 0.4rem;
+    font-size: 0.68rem; color: rgba(10,51,35,0.35);
+    letter-spacing: 0.07em;
+  }
+  .live-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--moss);
+    animation: pulse 2.2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity:1; } 50% { opacity:0.35; }
+  }
+
+  /* divider */
+  .divider {
+    position: relative; z-index: 1;
+    max-width: 1280px; margin: 0 auto;
+    padding: 0 3.5rem;
+  }
+  .divider hr {
+    border: none;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── DASHBOARD ── */
+  .dash-wrap {
+    position: relative; z-index: 1;
+    max-width: 1260px; margin: 0 auto;
+    padding: 2.5rem 2rem 0;
+    box-sizing: border-box;
+  }
+
+  .dash-card {
+    background: rgba(255,255,255,0.45);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--border-mid);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.8),
+      0 20px 60px rgba(10,51,35,0.07),
+      0 4px 16px rgba(10,51,35,0.05);
+    position: relative;
+    width: 100%;
+  }
+
+  .dash-card::before {
+    content: '';
+    position: absolute; top:0; left:0; right:0; height:2px; z-index:2;
+    background: linear-gradient(90deg,
+      transparent,
+      rgba(131,153,88,0.5) 25%,
+      rgba(211,150,140,0.5) 50%,
+      rgba(131,153,88,0.5) 75%,
+      transparent);
+  }
+
+  .dash-bar {
+    padding: 0.85rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    background: rgba(247,244,213,0.5);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .dash-bar-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.95rem; letter-spacing: 0.1em;
+    color: rgba(10,51,35,0.5);
+  }
+
+  .tableauPlaceholder { width:100%; }
+  .tableauPlaceholder object {
+    width:100% !important;
+    min-height: 660px !important;
+    display: block;
+  }
+
+  /* ── INSIGHTS ── */
+  .insights-wrap {
+    position: relative; z-index: 1;
+    max-width: 1280px; margin: 0 auto;
+    padding: 3rem 3.5rem 5rem;
+  }
+
+  .insights-header {
+    display: flex; align-items: baseline;
+    gap: 1.2rem; margin-bottom: 1.8rem;
+  }
+
+  .insights-hed {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem; letter-spacing: 0.08em;
+    color: var(--forest);
+  }
+
+  .insights-sub {
+    font-size: 0.68rem; font-weight: 500;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--forest);
+    background: rgba(131,153,88,0.15);
+    border: 1px solid rgba(131,153,88,0.3);
+    padding: 0.3rem 0.9rem;
+    border-radius: 100px;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+
+  /* ── INSIGHT CARD ── */
+  .icard {
+    background: rgba(255,255,255,0.55);
+    border: 1px solid rgba(10,51,35,0.1);
+    border-radius: 16px;
+    padding: 1.6rem 1.7rem 1.5rem;
+    cursor: pointer;
+    transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.9);
+    will-change: background;
+  }
+
+  .icard:hover, .icard.active {
+    background: rgba(255,255,255,0.72);
+    border-color: rgba(10,51,35,0.18);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,1), 0 12px 32px rgba(10,51,35,0.1);
+  }
+
+  /* shared top accent stripe per card */
+  .icard::after {
+    content: '';
+    position: absolute; top:0; left:0; right:0; height:2.5px;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    border-radius: 16px 16px 0 0;
+  }
+  .icard:hover::after, .icard.active::after { opacity: 1; }
+
+  .icard-1::after { background: var(--forest); }
+  .icard-1 .icard-num { color: rgba(10,51,35,0.6); }
+  .icard-1 .icard-label { color: rgba(10,51,35,0.45); }
+  .icard-1 .icard-suggestion { background: rgba(10,51,35,0.05); border-color: rgba(10,51,35,0.12); color: var(--forest); }
+  .icard-1 .icard-suggestion-label { color: rgba(10,51,35,0.5); }
+
+  .icard-2::after { background: #105666; }
+  .icard-2 .icard-num { color: var(--midnight); }
+  .icard-2 .icard-label { color: rgba(16,86,102,0.55); }
+  .icard-2 .icard-suggestion { background: rgba(16,86,102,0.07); border-color: rgba(16,86,102,0.2); color: #0a3d4d; }
+  .icard-2 .icard-suggestion-label { color: var(--midnight); }
+
+  .icard-3::after { background: #b96428; }
+  .icard-3 .icard-num { color: #b96428; }
+  .icard-3 .icard-label { color: rgba(185,100,40,0.6); }
+  .icard-3 .icard-suggestion { background: rgba(185,100,40,0.07); border-color: rgba(185,100,40,0.2); color: #7a3e0a; }
+  .icard-3 .icard-suggestion-label { color: #b96428; }
+
+  .icard-4::after { background: var(--rosy-dark); }
+  .icard-4 .icard-num { color: var(--rosy-dark); }
+  .icard-4 .icard-label { color: rgba(211,150,140,0.75); }
+  .icard-4 .icard-suggestion { background: rgba(211,150,140,0.08); border-color: rgba(211,150,140,0.22); color: #8a3a30; }
+  .icard-4 .icard-suggestion-label { color: var(--rosy-dark); }
+
+  .icard-section-label {
+    font-size: 0.62rem; font-weight: 600;
+    letter-spacing: 0.16em; text-transform: uppercase;
+    margin: 0;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-height 0.4s ease, opacity 0.35s ease, margin 0.4s ease;
+  }
+  .icard:hover .icard-section-label,
+  .icard.active .icard-section-label {
+    max-height: 30px;
+    opacity: 1;
+    margin-bottom: 0.35rem;
+    margin-top: 0.1rem;
+  }
+  .icard-1 .icard-section-label { color: rgba(10,51,35,0.55); }
+  .icard-2 .icard-section-label { color: rgba(16,86,102,0.65); }
+  .icard-3 .icard-section-label { color: rgba(185,100,40,0.7); }
+  .icard-4 .icard-section-label { color: rgba(211,150,140,0.9); }
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.85rem; letter-spacing: 0.14em;
+    color: var(--moss); margin-bottom: 0.7rem;
+  }
+
+  .icard-label {
+    font-size: 0.67rem; font-weight: 500;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: rgba(10,51,35,0.4); margin-bottom: 0.45rem;
+  }
+  .icard-1 .icard-label { color: rgba(10,51,35,0.5); }
+  .icard-2 .icard-label { color: rgba(16,86,102,0.6); }
+  .icard-3 .icard-label { color: rgba(185,100,40,0.65); }
+  .icard-4 .icard-label { color: rgba(211,150,140,0.85); }
+
+  .icard-head {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem; line-height: 1.15;
+    letter-spacing: 0.04em;
+    color: var(--forest); margin-bottom: 0.6rem;
+  }
+
+  /* smooth expand/collapse via max-height */
+  .icard-body, .icard-data, .icard-suggestion {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    margin: 0;
+    transition: max-height 0.4s ease, opacity 0.35s ease, margin 0.4s ease;
+  }
+
+  .icard:hover .icard-body,
+  .icard.active .icard-body,
+  .icard:hover .icard-data,
+  .icard.active .icard-data,
+  .icard:hover .icard-suggestion,
+  .icard.active .icard-suggestion {
+    max-height: 400px;
+    opacity: 1;
+    margin: 0;
+  }
+
+  .icard-body {
+    font-size: 0.82rem; font-weight: 300;
+    color: rgba(10,51,35,0.65); line-height: 1.75;
+    margin-bottom: 0.9rem;
+  }
+
+  .icard-divider {
+    height: 1px;
+    background: rgba(10,51,35,0.08);
+    margin: 0;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease, opacity 0.35s ease, margin 0.4s ease;
+  }
+  .icard:hover .icard-divider,
+  .icard.active .icard-divider {
+    max-height: 2px;
+    opacity: 1;
+    margin: 0.85rem 0;
+  }
+
+  .icard-data {
+    font-size: 0.78rem; font-weight: 400;
+    color: rgba(10,51,35,0.5); line-height: 1.7;
+    margin-bottom: 0.9rem;
+  }
+
+  .icard-data strong {
+    font-weight: 600; color: var(--forest);
+  }
+
+  .icard-suggestion {
+    font-size: 0.78rem; font-weight: 400;
+    line-height: 1.7;
+    color: var(--midnight);
+    background: rgba(16,86,102,0.06);
+    border: 1px solid rgba(16,86,102,0.14);
+    border-radius: 8px;
+    padding: 0.7rem 0.9rem;
+  }
+
+  .icard-suggestion-label {
+    display: none;
+    font-size: 0.62rem; font-weight: 600;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--midnight); opacity: 0.6;
+    margin-bottom: 0.3rem;
+  }
+  .icard:hover .icard-suggestion-label,
+  .icard.active .icard-suggestion-label { display: block; }
+
+
+
+
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative; z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 1.5rem 3.5rem;
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(247,244,213,0.6);
+    backdrop-filter: blur(12px);
+  }
+
+  .footer-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.9rem; letter-spacing: 0.12em;
+    color: rgba(10,51,35,0.3);
+  }
+
+  .footer-note {
+    font-size: 0.68rem; font-weight: 300;
+    letter-spacing: 0.06em;
+    color: rgba(10,51,35,0.5);
+    font-style: italic;
+  }
+
+  .footer-links { display: flex; gap: 1.8rem; }
+  .footer-links a {
+    font-size: 0.72rem; font-weight: 300;
+    letter-spacing: 0.08em;
+    color: rgba(10,51,35,0.35); text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--forest); }
+
+  @media (max-width: 768px) {
+    nav, .hero, .divider, .dash-wrap, .insights-wrap, footer { padding-left:1.5rem; padding-right:1.5rem; }
+    .hero { grid-template-columns: 1fr; }
+    .hero-right { align-items: flex-start; flex-direction: row; flex-wrap: wrap; }
+    h1 { font-size: 4.5rem; }
+    .nav-links { display: none; }
+  }
+
+  .icard-hover-hint {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.78rem; letter-spacing: 0.12em;
+    color: rgba(10,51,35,0.28);
+    margin-top: 0.4rem;
+    max-height: 30px;
+    opacity: 1;
+    overflow: hidden;
+    transition: max-height 0.4s ease, opacity 0.3s ease;
+  }
+  .icard:hover .icard-hover-hint,
+  .icard.active .icard-hover-hint {
+    max-height: 0;
+    opacity: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<!-- Nav -->
+<nav>
+  <div class="nav-name">Sarah Feuer</div>
+  <ul class="nav-links">
+    <li><a href="https://www.linkedin.com/in/sarah-feuer" target="_blank" rel="noopener" target="_blank">LinkedIn</a></li>
+    <li><a href="mailto:sarah.feuer24@gmail.com">Email</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+
+  <!-- LEFT -->
+  <div class="hero-left">
+    <div class="hero-eyebrow">Portfolio Project</div>
+    <h1>FY26<br>DONOR<br>PATTERNS</h1>
+    <p class="hero-sub">Where is donor revenue moving and why? An analysis of 12,944 gift records across two fiscal years, exploring how shifting economic pressures are reshaping donor behavior by age, channel, and campaign.</p>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="hero-right">
+
+    <div class="pills-row">
+      <span class="pill pill-neutral">Nonprofit Fundraising</span>
+      <span class="pill pill-blue">Python · Pandas</span>
+      <span class="pill pill-orange">Tableau</span>
+      <span class="pill pill-rosy">HTML / CSS</span>
+    </div>
+
+    <div class="eda-block">
+      <div class="eda-label">Exploratory questions</div>
+
+      <div class="eda-q">
+        <span class="eda-arrow">→</span>
+        <span class="eda-text"><strong>Where is the money going?</strong> How has total revenue shifted year-over-year, and which campaigns were successful and which fell short?</span>
+      </div>
+      <div class="eda-q">
+        <span class="eda-arrow">→</span>
+        <span class="eda-text"><strong>Is the donor base growing or consolidating?</strong> Are new donors entering the funnel, or are we increasingly reliant on our existing base?</span>
+      </div>
+      <div class="eda-q">
+        <span class="eda-arrow">→</span>
+        <span class="eda-text"><strong>What campaigns reach which donors?</strong> Which appeals engage which segments, and how can we use that to target the donor groups we want to grow?</span>
+      </div>
+      <div class="eda-q">
+        <span class="eda-arrow">→</span>
+        <span class="eda-text"><strong>Do regions tell different stories?</strong> Is one geography more successfully engaging a particular donor segment, and how does retention vary across regions?</span>
+      </div>
+      <div class="eda-q">
+        <span class="eda-arrow">→</span>
+        <span class="eda-text"><strong>Where are our donors actually showing up?</strong> Which channels are driving engagement, and as our digital presence grows in FY26, is that translating to giving behavior?</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Scroll arrow -->
+<div class="scroll-arrow" onclick="document.querySelector('.dash-wrap').scrollIntoView({behavior:'smooth'})">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="12" y1="5" x2="12" y2="19"/>
+    <polyline points="19 12 12 19 5 12"/>
+  </svg>
+</div>
+
+<div class="divider"><hr></div>
+
+<!-- Dashboard -->
+<div class="dash-wrap">
+  <div class="dash-card">
+    <div class="dash-bar">
+      <span class="dash-bar-label">FY26 Fundraising Dashboard</span>
+      <div class="live-badge"><span class="live-dot"></span> Tableau Public</div>
+    </div>
+
+    <div class='tableauPlaceholder' id='viz1779575230769' style='position:relative;width:100%;'>
+      <noscript>
+        <a href='#'><img alt='Dashboard 1' src='https://public.tableau.com/static/images/FY/FY26FundraisingDashboard/Dashboard1/1_rss.png' style='border:none;width:100%;'/></a>
+      </noscript>
+      <object class='tableauViz' style='display:none;'>
+        <param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F' />
+        <param name='embed_code_version' value='3' />
+        <param name='site_root' value='' />
+        <param name='name' value='FY26FundraisingDashboard/Dashboard1' />
+        <param name='tabs' value='no' />
+        <param name='toolbar' value='yes' />
+        <param name='static_image' value='https://public.tableau.com/static/images/FY/FY26FundraisingDashboard/Dashboard1/1.png' />
+        <param name='animate_transition' value='yes' />
+        <param name='display_static_image' value='yes' />
+        <param name='display_spinner' value='yes' />
+        <param name='display_overlay' value='yes' />
+        <param name='display_count' value='yes' />
+        <param name='language' value='en-US' />
+        <param name='filter' value='publish=yes' />
+      </object>
+    </div>
+  </div>
+</div>
+
+<!-- Insights -->
+<div class="insights-wrap">
+  <div class="insights-header">
+    <span class="insights-hed">Key Findings</span>
+    <span class="insights-sub">Hover over a card to expand</span>
+  </div>
+
+  <div class="cards-grid">
+
+    <div class="icard icard-1" onclick="toggleCard(this)">
+      <div class="icard-num">1   </div>
+      <div class="icard-head">Revenue is up. Donors are not.</div>
+      <div class="icard-hover-hint">Hover to expand</div>
+      <div class="icard-section-label">The Numbers</div>
+      <div class="icard-body">New donor acquisition is tracking at 1,247 so far in FY26, versus 2,055 in all of FY25, a 39% gap YTD. Planned giving revenue is currently at $6.4M versus $7.2M in FY25. Total gift volume is down while average gift size is up revenue gains are being carried by fewer, larger gifts.</div>
+      <div class="icard-divider"></div>
+      <div class="icard-section-label">The Story</div>
+      <div class="icard-data">FY26 YTD revenue is tracking ahead of the same period last year, but that headline obscures a more fragile story underneath. The gains are being driven by a smaller, more concentrated group of high-value donors giving larger gifts. The base itself is contracting, and planned giving is quietly tracking below FY25 a signal that the long-term pipeline may be thinning even as short-term totals look healthy.</div>
+      <div class="icard-divider"></div>
+      <div class="icard-section-label">The Action</div>
+      <div class="icard-suggestion">Before FY26 closes, prioritize outreach to lapsed donors particularly 35-54, who are slipping but recoverable. Looking ahead to FY27, the strategic focus should shift toward retention and building digital touchpoints with 18-34 donors, so revenue growth reflects a deepening base rather than increasing concentration in a shrinking one.</div>
+    </div>
+
+    <div class="icard icard-2" onclick="toggleCard(this)">
+      <div class="icard-num">2   </div>
+      <div class="icard-head">A generation is disengaging. But it is not just us.</div>
+      <div class="icard-hover-hint">Hover to expand</div>
+      <div class="icard-section-label">The Numbers</div>
+      <div class="icard-body">18-34 retention rate YTD: 57.5%, versus 81.7% for 70+ donors. 93% of 18-34 donors engage exclusively through digital channels so far this fiscal year. The Young Professionals Gala is the only in-person touchpoint pulling this cohort, but volume remains low relative to the broader event base.</div>
+      <div class="icard-divider"></div>
+      <div class="icard-section-label">The Story</div>
+      <div class="icard-data">Younger donors are lapsing at significantly higher rates than older cohorts so far in FY26. This is consistent with a national trend: discretionary giving among 18-34 year olds has contracted sharply as rising costs of living, student debt, and economic uncertainty compress personal budgets. The data reflects a structural shift in charitable behavior, not just an organizational retention failure. That distinction matters for how we respond.</div>
+      <div class="icard-divider"></div>
+      <div class="icard-section-label">The Action</div>
+      <div class="icard-suggestion">Invest in more digital touchpoints with 18-34 donors social presence, content, and targeted campaigns even when gift conversion is low. Lower-barrier in-person events like an expanded Young Professionals series can build brand relationship now and revenue later. Nonprofits that stay visible during lean periods retain the equity that pays off when economic pressure eases.</div>
+    </div>
+
+    <div class="icard icard-3" onclick="toggleCard(this)">
+      <div class="icard-num">3   </div>
+      <div class="icard-head">Spring Gala is the strongest major donor campaign in the portfolio. It only exists in the East.</div>
+      <div class="icard-hover-hint">Hover to expand</div>
+      <div class="icard-section-label">The Numbers</div>
+      <div class="icard-body">East major donors generated $12.6M YTD at an average gift of $15,753, more than double the West ($6,241) and Central ($6,214), despite all three regions having roughly 500 major donors each. Spring Gala is the highest-performing appeal-segment combination in the dataset. Major donors in Central and West still contributed to Spring Gala without an in-person event in their region. Central has the largest non-East major donor base at 514 donors.</div>
+      <div class="icard-divider"></div>
+      <div class="icard-section-label">The Story</div>
+      <div class="icard-data">The revenue gap between the East and other regions is not a headcount problem. It is a cultivation depth problem. All three regions have comparable major donor bases, but East donors benefit from an in-person flagship event that deepens relationships and drives larger gifts. Major donors in Central and West giving to Spring Gala without attending signals genuine affinity for the organization. That is a strong foundation to build on.</div>
+      <div class="icard-divider"></div>
+      <div class="icard-section-label">The Action</div>
+      <div class="icard-suggestion">For FY27, expand Spring Gala to the Central region, which has the highest non-East major donor concentration at 514 donors. A flagship in-person cultivation event there could close the average gift gap and meaningfully grow major donor revenue without deepening East concentration.</div>
+    </div>
+
+    <div class="icard icard-4" onclick="toggleCard(this)">
+      <div class="icard-num">4   </div>
+      <div class="icard-head">Mid-level donors are loyal. No campaign is built for them.</div>
+      <div class="icard-hover-hint">Hover to expand</div>
+      <div class="icard-section-label">The Numbers</div>
+      <div class="icard-body">Mid-level donors make up 25.6% of the donor base but generate only 19.4% of total revenue YTD. Average gift sits at $2,888, well below major donors at $9,421. Their revenue share is nearly flat across every appeal, ranging from 16% to 25% regardless of campaign type. Retention is strong at 78.4%.</div>
+      <div class="icard-divider"></div>
+      <div class="icard-section-label">The Story</div>
+      <div class="icard-data">Mid-level donors are not lapsing and they are not disengaged. They show up across every appeal at roughly the same rate, which actually points to a problem: no campaign is specifically designed to move them. A well-cultivated mid-level segment should punch above its weight, converting loyal retained donors into larger gifts over time. Right now this segment is doing the opposite, and 78.4% retention means the foundation is already there.</div>
+      <div class="icard-divider"></div>
+      <div class="icard-section-label">The Action</div>
+      <div class="icard-suggestion">Build a dedicated mid-level campaign track for FY27 with a clear ask ladder and messaging tailored to this segment. The goal is not acquisition, these donors are already retained. The goal is upgrade. Moving mid-level average gifts even modestly would close the gap between their 25.6% donor share and 19.4% revenue share and reduce organizational reliance on a shrinking major donor base.</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Footer -->
+<footer>
+  <span class="footer-name">Sarah Feuer</span>
+  <span class="footer-note">All data is simulated and does not reflect any real organization</span>
+  <div class="footer-links">
+    <a href="https://www.linkedin.com/in/sarah-feuer" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="mailto:sarah.feuer24@gmail.com">Email</a>
+  </div>
+</footer>
+
+<script>
+  var divElement = document.getElementById('viz1779575230769');
+  var vizElement = divElement.getElementsByTagName('object')[0];
+  vizElement.style.width = '1200px';
+  vizElement.style.height = '700px';
+  var scriptElement = document.createElement('script');
+  scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+  vizElement.parentNode.insertBefore(scriptElement, vizElement);
+
+  function toggleCard(el) {
+    const wasActive = el.classList.contains('active');
+    document.querySelectorAll('.icard').forEach(c => c.classList.remove('active'));
+    if (!wasActive) el.classList.add('active');
+  }
+</script>
+</body>
+</html>
